@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
-import type { ChatMessage } from "@/lib/claude";
-import { MAX_QUESTION_LENGTH, recentMessages } from "@/lib/validate-message";
+import { MAX_QUESTION_LENGTH, recentMessages, type ChatMessage } from "@/lib/validate-message";
 
 const GENERIC_ERROR = "Something went wrong, try again";
 

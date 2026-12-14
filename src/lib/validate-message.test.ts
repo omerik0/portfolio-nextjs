@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ChatMessage } from "./claude";
 import {
+  type ChatMessage,
   MAX_ANSWER_LENGTH,
   MAX_MESSAGES,
   MAX_QUESTION_LENGTH,

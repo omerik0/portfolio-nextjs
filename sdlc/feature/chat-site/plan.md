@@ -114,7 +114,7 @@ Spec: [spec.md](spec.md)
 - [x] /sdlc:build: started 2026-12-14, task 1
 - [x] /sdlc:test: 16 criteria + 16 edge cases mapped, 8 gaps closed, 1 bug fixed (no timeout on Claude); CI now also runs on pull requests (criterion 11)
 - [x] /sdlc:review: 7 findings: 4 fixed, 3 won't fix, 0 rejected (see review.md)
-- [ ] /sdlc:code-simplify
+- [x] /sdlc:code-simplify: 1 change (message type moved next to the shared limits); the rest was already simple after the review
 
 ## Test evidence
 
@@ -170,3 +170,5 @@ Spec: [spec.md](spec.md)
 - 2026-12-14 · review #2 RED · `npx vitest run src/lib/claude.test.ts` → 2 failed: no `maxRetries`, `max_tokens` 16000 · GREEN · `max_tokens: 1500`, `maxRetries: 1` · `npx vitest run` → 59 passed · lint exit 0 · typecheck exit 0
 - 2026-12-14 · review #2 real check · long Hebrew question to local `/api/chat` → 200, full answer of 1,570 characters ending in a complete sentence, so 1,500 tokens is enough even in Hebrew
 - 2026-12-14 · /sdlc:review full check after the fixes · `npm test` → 59 passed · lint exit 0 · typecheck exit 0 · build exit 0 · `npm run check:secrets` → no secrets in 38 files · `npm run test:e2e` → 21 passed
+- 2026-12-14 · /sdlc:code-simplify start · no code changed since the last full green run (59 unit, 21 e2e)
+- 2026-12-14 · /sdlc:code-simplify · moved `ChatMessage` from `claude.ts` to `validate-message.ts`: removes the two-way import between them and the browser's import from a server file. Only one test line changed: where the type is imported from, no assertion · `npm run lint` → exit 0 · `npm run typecheck` → exit 0 · `npm test` → 59 passed · `npm run build` → exit 0 · `npm run check:secrets` → no secrets in 38 files · `npm run test:e2e` → 21 passed

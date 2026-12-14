@@ -1,8 +1,9 @@
-import type { ChatMessage } from "./claude";
-
 export const MAX_QUESTION_LENGTH = 200;
 export const MAX_ANSWER_LENGTH = 2000;
 export const MAX_MESSAGES = 20;
+
+/** One message in the chat, as the browser sends it. */
+export type ChatMessage = { role: "user" | "assistant"; content: string };
 
 export type ValidationResult =
   | { ok: true; messages: ChatMessage[] }

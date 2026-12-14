@@ -1,14 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
-import { MAX_ANSWER_LENGTH } from "./validate-message";
+import { MAX_ANSWER_LENGTH, type ChatMessage } from "./validate-message";
 
 export const MODEL = "claude-haiku-5-5";
 /** How long to wait for Claude before giving up. Without it a stuck answer waits minutes. */
 export const CLAUDE_TIMEOUT_MS = 30_000;
-
-/** One message in the chat, as the browser sends it. */
-export type ChatMessage = { role: "user" | "assistant"; content: string };
 
 /** The part of the Claude client we use. Tests pass a fake one. */
 export type ClaudeClient = {
