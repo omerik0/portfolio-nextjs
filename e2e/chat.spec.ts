@@ -265,6 +265,30 @@ test.describe("asking questions", () => {
   });
 });
 
+test("the 11th question sends only the recent conversation, so the backend can still check it", async ({
+  page,
+}) => {
+  const sentBodies: { messages: { role: string; content: string }[] }[] = [];
+  await page.route("**/api/chat", async (route) => {
+    sentBodies.push(route.request().postDataJSON());
+    await route.fulfill({ json: { reply: `Answer ${sentBodies.length}` } });
+  });
+  await page.goto("/");
+  const chat = await openChat(page);
+  const box = chat.getByRole("textbox", { name: "Your question" });
+
+  for (let i = 1; i <= 11; i++) {
+    await box.fill(`Question ${i}`);
+    await box.press("Enter");
+    await expect(chat.getByText(`Answer ${i}`, { exact: true })).toBeVisible();
+  }
+
+  const last = sentBodies[10].messages;
+  expect(last.length).toBeLessThanOrEqual(20);
+  expect(last[0].role).toBe("user");
+  expect(last.at(-1)).toEqual({ role: "user", content: "Question 11" });
+});
+
 test("reaching the hourly limit shows a polite message", async ({ page }) => {
   await page.route("**/api/chat", (route) =>
     route.fulfill({

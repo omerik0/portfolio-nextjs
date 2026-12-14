@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import type { ChatMessage } from "@/lib/claude";
-import { MAX_QUESTION_LENGTH } from "@/lib/validate-message";
+import { MAX_QUESTION_LENGTH, recentMessages } from "@/lib/validate-message";
 
 const GENERIC_ERROR = "Something went wrong, try again";
 
@@ -32,7 +32,7 @@ export function Chat({ inputRef }: { inputRef?: RefObject<HTMLInputElement | nul
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ messages: conversation }),
+        body: JSON.stringify({ messages: recentMessages(conversation) }),
       });
       const data = (await response.json()) as { reply?: string; error?: string };
 

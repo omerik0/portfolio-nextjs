@@ -56,3 +56,14 @@ export function validateConversation(body: unknown): ValidationResult {
   }
   return { ok: true, messages: clean };
 }
+
+/**
+ * The end of the conversation that fits in MAX_MESSAGES, starting with a question.
+ * The browser sends only this, so a long chat still passes the check above,
+ * and Claude remembers the last questions and answers.
+ */
+export function recentMessages(messages: ChatMessage[]): ChatMessage[] {
+  const recent = messages.slice(-MAX_MESSAGES);
+  const firstQuestion = recent.findIndex((message) => message.role === "user");
+  return recent.slice(firstQuestion);
+}

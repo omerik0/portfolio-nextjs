@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import type { ChatMessage } from "./claude";
 import {
   MAX_ANSWER_LENGTH,
   MAX_MESSAGES,
   MAX_QUESTION_LENGTH,
+  recentMessages,
   validateConversation,
 } from "./validate-message";
 
@@ -130,3 +132,29 @@ describe("validateConversation", () => {
     expect(result).toEqual({ ok: true, messages: [{ role: "user", content: "hi" }] });
   });
 });
+
+describe("recentMessages", () => {
+  // 10 questions with their answers, then question 11: 21 messages.
+  const longConversation: ChatMessage[] = [];
+  for (let i = 1; i <= 10; i++) {
+    longConversation.push({ role: "user", content: `Question ${i}` });
+    longConversation.push({ role: "assistant", content: `Answer ${i}` });
+  }
+  longConversation.push({ role: "user", content: "Question 11" });
+
+  it("keeps a short conversation as it is", () => {
+    const short: ChatMessage[] = [{ role: "user", content: "hi" }];
+
+    expect(recentMessages(short)).toEqual(short);
+  });
+
+  it("cuts a long conversation to its end, so it still passes the check", () => {
+    const recent = recentMessages(longConversation);
+
+    expect(recent.length).toBeLessThanOrEqual(MAX_MESSAGES);
+    expect(recent[0].role).toBe("user");
+    expect(recent.at(-1)).toEqual({ role: "user", content: "Question 11" });
+    expect(validateConversation({ messages: recent }).ok).toBe(true);
+  });
+});
+
