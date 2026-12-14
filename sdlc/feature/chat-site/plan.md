@@ -153,3 +153,4 @@ Spec: [spec.md](spec.md)
 - 2026-12-14 · task 6 GREEN · `npx vitest run scripts` → 6 passed
 - 2026-12-14 · task 6 full check · `npm run lint` → exit 0 · `npm run typecheck` → exit 0 (first run failed: the test's env lacked `NODE_ENV`; fixed) · `npm test` → 49 passed · `npm run build` → success · `npm run check:secrets` → "No secrets in 38 browser files", exit 0 · `npm run test:e2e` → 16 passed
 - 2026-12-14 · task 6 proof on the real build · planted `.next/static/planted-test.js` with the text `ANTHROPIC_API_KEY` → `npm run check:secrets` exit 1, names the file · removed it → exit 0
+- 2026-12-14 · task 6 CI · GitHub Actions run 49327926075 → all steps green; new step `npm run check:secrets` → "No secrets in 38 browser files" (no `.env.local` on CI, so names and patterns only)
