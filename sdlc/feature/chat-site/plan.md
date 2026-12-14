@@ -112,7 +112,7 @@ Spec: [spec.md](spec.md)
 - [x] /sdlc:spec: approved 2026-12-14 after 10 questions
 - [x] /sdlc:plan: 5 tasks; 2026-12-14 added task 4 (floating chat window), now 6 tasks
 - [x] /sdlc:build: started 2026-12-14, task 1
-- [ ] /sdlc:test
+- [x] /sdlc:test: 16 criteria + 16 edge cases mapped, 8 gaps closed, 1 bug fixed (no timeout on Claude); open: CI on pull_request (criterion 11)
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
 
@@ -157,3 +157,8 @@ Spec: [spec.md](spec.md)
 - 2026-12-14 · task 6 Vercel RED · preview of `feature/chat-site` → chat showed "Something went wrong, try again". `vercel logs` → `Message counter failed: UrlError ... Received: ""https://...upstash.io""`: values were pasted into Vercel with the quotes from `.env.local`. Counter failed first, so Claude was never called
 - 2026-12-14 · task 6 Vercel fix · values re-entered without quotes (yes/no check of `vercel env pull --environment=preview`: all 3 clean, temp file deleted). Redeploy needed: each deployment keeps the values from when it was built, and the first redeploys were of Production instead of Preview
 - 2026-12-14 · task 6 Vercel GREEN · preview `portfolio-nextjs-git-feature-chat-site-omer-agency-system.vercel.app` (protected, owner only) → "What did Omer study?" answered correctly (Computer Science at HIT), confirmed by Omer · `vercel logs` → `POST /api/chat` 200 at 18:34, no errors after
+- 2026-12-14 · /sdlc:test gap pass · test-engineer agent mapped 16 criteria + 16 edge-case rows: 9 covered, 6 partial, 2 gaps (#13, refresh row; lang row low priority), rest manual by design
+- 2026-12-14 · /sdlc:test RED · `npx vitest run src/lib/claude.test.ts` → 1 failed: "gives Claude a time limit" (`expected undefined to deeply equal { timeout: ... }`). Bug for criterion 9 "Claude doesn't answer": no timeout, so a stuck request waited for the SDK default of minutes instead of becoming a 502
+- 2026-12-14 · /sdlc:test GREEN · `askClaude` sends `{ timeout: CLAUDE_TIMEOUT_MS }` (30s) → 11 passed
+- 2026-12-14 · /sdlc:test new tests that passed at once, proven by breaking the code: removed `UPSTASH_REDIS_REST_TOKEN=` from `.env.example` → `scripts/env-files.test.ts` 1 failed (restored); made a failed answer wipe the conversation in `Chat.tsx` → "after an error, earlier answers stay" failed (restored)
+- 2026-12-14 · /sdlc:test full check · `npm run lint` → exit 0 · `npm run typecheck` → exit 0 · `npm test` → 54 passed · `npm run build` → exit 0 · `npm run check:secrets` → no secrets in 38 files · `npm run test:e2e` → 20 passed

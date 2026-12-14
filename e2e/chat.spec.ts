@@ -31,13 +31,40 @@ test.describe("floating chat window", () => {
     await expect(chat.getByText(/studies, projects, skills/)).toBeVisible();
   });
 
-  test("the close button closes the chat", async ({ page }) => {
+  test("the close button closes the chat, and the conversation is still there after reopening", async ({
+    page,
+  }) => {
+    await page.route("**/api/chat", (route) =>
+      route.fulfill({ json: { reply: "Omer studies Computer Science at HIT." } }),
+    );
     await page.goto("/");
     const chat = await openChat(page);
+    await chat.getByRole("textbox", { name: "Your question" }).fill("Where does Omer study?");
+    await chat.getByRole("button", { name: "Send" }).click();
+    await expect(chat.getByText("Omer studies Computer Science at HIT.")).toBeVisible();
 
     await chat.getByRole("button", { name: "Close" }).click();
-
     await expect(chat).toBeHidden();
+    await openChat(page);
+
+    await expect(chat.getByText("Omer studies Computer Science at HIT.")).toBeVisible();
+  });
+
+  test("refreshing the page starts a new conversation", async ({ page }) => {
+    await page.route("**/api/chat", (route) =>
+      route.fulfill({ json: { reply: "Omer studies Computer Science at HIT." } }),
+    );
+    await page.goto("/");
+    let chat = await openChat(page);
+    await chat.getByRole("textbox", { name: "Your question" }).fill("Where does Omer study?");
+    await chat.getByRole("button", { name: "Send" }).click();
+    await expect(chat.getByText("Omer studies Computer Science at HIT.")).toBeVisible();
+
+    await page.reload();
+    chat = await openChat(page);
+
+    await expect(chat.getByText("Ask me anything about Omer")).toBeVisible();
+    await expect(chat.getByText("Omer studies Computer Science at HIT.")).toBeHidden();
   });
 
   test("Esc closes the chat, and the conversation is still there after reopening", async ({
@@ -107,6 +134,11 @@ test.describe("asking questions", () => {
     await expect(chat.getByText("Typing...")).toBeVisible();
     await expect(chat.getByText("Omer studies Computer Science at HIT.")).toBeVisible();
     await expect(chat.getByText("Typing...")).toBeHidden();
+    // The answer comes after the question, not before it.
+    await expect(chat.getByRole("listitem")).toHaveText([
+      "Where does Omer study?",
+      "Omer studies Computer Science at HIT.",
+    ]);
   });
 
   test("messages pick their own text direction, so Hebrew shows right to left", async ({
@@ -136,6 +168,46 @@ test.describe("asking questions", () => {
     await chat.getByRole("button", { name: "Send" }).click();
 
     // Next.js adds its own hidden alert element to every page, so look only inside the chat.
+    await expect(chat.getByRole("alert")).toHaveText("Something went wrong, try again");
+    await expect(chat.getByText("Where does Omer study?")).toBeVisible();
+  });
+
+  test("after an error, earlier answers stay and the visitor can ask again", async ({ page }) => {
+    let call = 0;
+    await page.route("**/api/chat", (route) => {
+      call += 1;
+      if (call === 2) {
+        return route.fulfill({ status: 502, json: { error: "Something went wrong, try again" } });
+      }
+      return route.fulfill({ json: { reply: `answer ${call}` } });
+    });
+    await page.goto("/");
+    const chat = await openChat(page);
+    const box = chat.getByRole("textbox", { name: "Your question" });
+
+    await box.fill("First question");
+    await box.press("Enter");
+    await expect(chat.getByText("answer 1")).toBeVisible();
+    await box.fill("Second question");
+    await box.press("Enter");
+    await expect(chat.getByRole("alert")).toHaveText("Something went wrong, try again");
+    await expect(chat.getByText("answer 1")).toBeVisible();
+
+    await box.fill("Third question");
+    await box.press("Enter");
+
+    await expect(chat.getByText("answer 3")).toBeVisible();
+    await expect(chat.getByRole("alert")).toBeHidden();
+  });
+
+  test("when the network fails, the chat shows the general error", async ({ page }) => {
+    await page.route("**/api/chat", (route) => route.abort());
+    await page.goto("/");
+    const chat = await openChat(page);
+
+    await chat.getByRole("textbox", { name: "Your question" }).fill("Where does Omer study?");
+    await chat.getByRole("button", { name: "Send" }).click();
+
     await expect(chat.getByRole("alert")).toHaveText("Something went wrong, try again");
     await expect(chat.getByText("Where does Omer study?")).toBeVisible();
   });

@@ -4,6 +4,8 @@ import Anthropic from "@anthropic-ai/sdk";
 
 export const MODEL = "claude-haiku-5-5";
 export const MAX_REPLY_LENGTH = 2000;
+/** How long to wait for Claude before giving up. Without it a stuck answer waits minutes. */
+export const CLAUDE_TIMEOUT_MS = 30_000;
 
 /** One message in the chat, as the browser sends it. */
 export type ChatMessage = { role: "user" | "assistant"; content: string };
@@ -11,7 +13,10 @@ export type ChatMessage = { role: "user" | "assistant"; content: string };
 /** The part of the Claude client we use. Tests pass a fake one. */
 export type ClaudeClient = {
   messages: {
-    create: (params: Anthropic.MessageCreateParamsNonStreaming) => Promise<Anthropic.Message>;
+    create: (
+      params: Anthropic.MessageCreateParamsNonStreaming,
+      options?: { timeout?: number },
+    ) => Promise<Anthropic.Message>;
   };
 };
 
@@ -47,13 +52,16 @@ export async function askClaude(
   const client = options.client ?? new Anthropic();
   const aboutMe = options.aboutMe ?? readAboutMe();
 
-  const response = await client.messages.create({
-    model: MODEL,
-    max_tokens: 16000,
-    output_config: { effort: "low" },
-    system: buildSystemPrompt(aboutMe),
-    messages,
-  });
+  const response = await client.messages.create(
+    {
+      model: MODEL,
+      max_tokens: 16000,
+      output_config: { effort: "low" },
+      system: buildSystemPrompt(aboutMe),
+      messages,
+    },
+    { timeout: CLAUDE_TIMEOUT_MS },
+  );
 
   if (response.stop_reason === "refusal") {
     throw new Error("Claude refused to answer");

@@ -1,14 +1,24 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
-import { askClaude, buildSystemPrompt, MAX_REPLY_LENGTH, type ClaudeClient } from "./claude";
+import fs from "node:fs";
+import path from "node:path";
+import {
+  askClaude,
+  buildSystemPrompt,
+  CLAUDE_TIMEOUT_MS,
+  MAX_REPLY_LENGTH,
+  type ClaudeClient,
+} from "./claude";
 
 // A fake Claude client: records what it was sent and returns a fixed answer.
 function fakeClient(reply: Partial<Anthropic.Message>) {
   const calls: Anthropic.MessageCreateParamsNonStreaming[] = [];
+  const requestOptions: unknown[] = [];
   const client: ClaudeClient = {
     messages: {
-      create: async (params) => {
+      create: async (params, options) => {
         calls.push(params);
+        requestOptions.push(options);
         return {
           content: [{ type: "text", text: "Omer studies at HIT.", citations: null }],
           stop_reason: "end_turn",
@@ -17,7 +27,7 @@ function fakeClient(reply: Partial<Anthropic.Message>) {
       },
     },
   };
-  return { client, calls };
+  return { client, calls, requestOptions };
 }
 
 describe("buildSystemPrompt", () => {
@@ -90,5 +100,23 @@ describe("askClaude", () => {
     await expect(
       askClaude([{ role: "user", content: "hi" }], { client, aboutMe: "x" }),
     ).rejects.toThrow(/refused/);
+  });
+
+  it("uses content/about-me.md when no text about Omer is given", async () => {
+    const { client, calls } = fakeClient({});
+    const aboutMeFile = fs.readFileSync(path.join(process.cwd(), "content", "about-me.md"), "utf8");
+
+    await askClaude([{ role: "user", content: "Where does Omer study?" }], { client });
+
+    expect(calls[0].system).toContain(aboutMeFile);
+  });
+
+  it("gives Claude a time limit, so an answer that never comes becomes an error", async () => {
+    const { client, requestOptions } = fakeClient({});
+
+    await askClaude([{ role: "user", content: "hi" }], { client, aboutMe: "x" });
+
+    expect(requestOptions[0]).toEqual({ timeout: CLAUDE_TIMEOUT_MS });
+    expect(CLAUDE_TIMEOUT_MS).toBeLessThanOrEqual(30_000);
   });
 });

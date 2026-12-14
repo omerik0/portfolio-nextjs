@@ -26,3 +26,9 @@ test("home page has a floating button that opens the chat", async ({ page }) => 
 
   await expect(page.getByRole("button", { name: "Open chat" })).toBeVisible();
 });
+
+test("the site is in English, left to right", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});
