@@ -163,3 +163,4 @@ Spec: [spec.md](spec.md)
 - 2026-12-14 · /sdlc:test new tests that passed at once, proven by breaking the code: removed `UPSTASH_REDIS_REST_TOKEN=` from `.env.example` → `scripts/env-files.test.ts` 1 failed (restored); made a failed answer wipe the conversation in `Chat.tsx` → "after an error, earlier answers stay" failed (restored)
 - 2026-12-14 · /sdlc:test full check · `npm run lint` → exit 0 · `npm run typecheck` → exit 0 · `npm test` → 54 passed · `npm run build` → exit 0 · `npm run check:secrets` → no secrets in 38 files · `npm run test:e2e` → 20 passed
 - 2026-12-14 · /sdlc:test criterion 11 · `ci.yml` now also runs on `pull_request` to `main` (approved by Omer). YAML parses, triggers: push, pull_request. Proof that it runs comes when the PR opens
+- 2026-12-14 · review #4 RED · `npx vitest run src/lib/validate-message.test.ts` → 1 failed: empty answer accepted · GREEN · `npx vitest run` → 55 passed · lint exit 0 · typecheck exit 0

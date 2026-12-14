@@ -41,6 +41,7 @@ export function validateConversation(body: unknown): ValidationResult {
         return fail(`A question can be at most ${MAX_QUESTION_LENGTH} characters.`);
       }
     } else if (role === "assistant") {
+      if (content.trim() === "") return fail("An answer can't be empty.");
       if (content.length > MAX_ANSWER_LENGTH) {
         return fail(`An answer can be at most ${MAX_ANSWER_LENGTH} characters.`);
       }

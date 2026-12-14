@@ -96,6 +96,12 @@ describe("validateConversation", () => {
     expect(validateConversation({ messages: [question("hi"), answer("hello")] }).ok).toBe(false);
   });
 
+  it("rejects an empty answer, because Claude refuses empty messages", () => {
+    const result = validateConversation({ messages: [question("hi"), answer("  "), question("again")] });
+
+    expect(result).toEqual({ ok: false, error: "An answer can't be empty." });
+  });
+
   it("rejects a conversation that starts with an answer", () => {
     expect(validateConversation({ messages: [answer("hello"), question("hi")] }).ok).toBe(false);
   });
