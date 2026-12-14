@@ -149,3 +149,7 @@ Spec: [spec.md](spec.md)
 - 2026-12-14 · task 5 full check · `npm run test:e2e` → 16 passed · lint clean · typecheck exit 0 · build exit 0 · `ANTHROPIC_API_KEY` and `UPSTASH_REDIS_REST_TOKEN` not found in `.next/static`
 - 2026-12-14 · task 5 decision · used `@upstash/redis` with our own INCR + EXPIRE NX counter instead of `@upstash/ratelimit`, so the limit itself is tested with an in-memory fake. Recorded in ADR 0001 and spec tech stack
 - 2026-12-14 · task 5 manual check with real Upstash and Claude · 10 × `curl -X POST localhost:3000/api/chat` → 200 each; 11th question from the browser → limit message shown, no answer
+- 2026-12-14 · task 6 RED · `npx vitest run scripts` → 3 failed, 3 passed (expected: `scripts/check-no-secrets.mjs` doesn't exist yet; the 3 that "passed" expect exit 1, which a missing file also gives)
+- 2026-12-14 · task 6 GREEN · `npx vitest run scripts` → 6 passed
+- 2026-12-14 · task 6 full check · `npm run lint` → exit 0 · `npm run typecheck` → exit 0 (first run failed: the test's env lacked `NODE_ENV`; fixed) · `npm test` → 49 passed · `npm run build` → success · `npm run check:secrets` → "No secrets in 38 browser files", exit 0 · `npm run test:e2e` → 16 passed
+- 2026-12-14 · task 6 proof on the real build · planted `.next/static/planted-test.js` with the text `ANTHROPIC_API_KEY` → `npm run check:secrets` exit 1, names the file · removed it → exit 0

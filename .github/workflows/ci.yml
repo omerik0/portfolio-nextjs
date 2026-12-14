@@ -30,6 +30,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: No secrets in browser files
+        run: npm run check:secrets
+
       - name: Install browser for tests
         run: npx playwright install --with-deps chromium
 
