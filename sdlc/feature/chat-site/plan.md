@@ -98,10 +98,13 @@ Spec: [spec.md](spec.md)
 
 - [x] /sdlc:spec: approved 2026-12-14 after 10 questions
 - [x] /sdlc:plan: 5 tasks
-- [ ] /sdlc:build
+- [x] /sdlc:build: started 2026-12-14, task 1
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
 
 ## Test evidence
 
+- 2026-12-14 · task 1 RED · `npm run test:e2e` → 3 failed (expected: heading, links and chat region not found)
+- 2026-12-14 · task 1 GREEN · `npm run test:e2e` → 3 passed
+- 2026-12-14 · task 1 full check · `npm run lint` → exit 0 · `npm run typecheck` → exit 0 · `npm run build` → success
