@@ -56,7 +56,20 @@ Spec: [spec.md](spec.md)
   - `e2e/chat.spec.ts`: "אי אפשר להקליד יותר מ־200 תווים", "הכפתור כבוי כשהתיבה ריקה", "השאלה השנייה נשלחת עם הראשונה".
 - Files: `src/lib/validate-message.ts`, `src/lib/validate-message.test.ts`, `src/app/api/chat/route.ts`, `src/app/api/chat/route.test.ts`, `src/components/Chat.tsx`, `e2e/chat.spec.ts`
 
-### Task 4: הגבלה ל־10 הודעות בשעה
+### Task 4: חלון צ'אט צף, כמו באתר של הראל
+
+- Acceptance criteria:
+  - בדף יש כפתור צף בפינה הימנית התחתונה. לחיצה פותחת חלון צ'אט, והסמן עובר לתיבת הכתיבה. קריטריון 14.
+  - חלון ריק מציג מסך פתיחה: `Ask me anything about Omer` ושורת הסבר. קריטריון 15.
+  - כפתור הסגירה או `Esc` סוגרים את החלון. פתיחה מחדש מראה את אותה שיחה. קריטריון 16.
+  - כל בדיקות הצ'אט הקודמות עוברות גם כשהצ'אט בתוך החלון.
+- Test that proves it:
+  - `e2e/chat.spec.ts`: "הכפתור פותח את החלון והסמן בתיבה", "חלון ריק מציג מסך פתיחה", "`Esc` סוגר, והשיחה נשארת אחרי פתיחה מחדש".
+  - הבדיקות הקיימות בדפדפן מתעדכנות: קודם פותחות את החלון, ואז שואלות.
+- Files: `src/components/ChatWidget.tsx`, `src/components/Chat.tsx`, `src/app/page.tsx`, `e2e/chat.spec.ts`, `e2e/home.spec.ts`
+- הערה: רק מבנה והתנהגות. המראה של הכפתור והחלון, כמו תמונה וצבעים, שייך לפיצ'ר העיצוב שיבוא אחר כך. נבדוק גם בגודל של טלפון.
+
+### Task 5: הגבלה ל־10 הודעות בשעה
 
 - Acceptance criteria:
   - ההודעה ה־11 בשעה מאותה כתובת: שגיאה 429, אין פנייה ל־`Claude`, והדף מציג הודעה מנומסת. קריטריון 8.
@@ -69,7 +82,7 @@ Spec: [spec.md](spec.md)
 - Files: `src/lib/rate-limit.ts`, `src/lib/rate-limit.test.ts`, `src/app/api/chat/route.ts`, `src/app/api/chat/route.test.ts`, `src/components/Chat.tsx`, `.env.example`
 - הערה: לפני המשימה הזו תצטרך לפתוח חשבון ב־`Upstash` וליצור מאגר. אסביר צעד אחר צעד.
 
-### Task 5: בדיקת סודות ועלייה לאוויר
+### Task 6: בדיקת סודות ועלייה לאוויר
 
 - Acceptance criteria:
   - אחרי בנייה, שמות המפתחות וערכים שנראים כמו מפתחות לא מופיעים באף קובץ שנשלח לדפדפן. בגיטהאב זה רץ אחרי הבנייה. קריטריון 10.
@@ -83,7 +96,7 @@ Spec: [spec.md](spec.md)
 ## Checkpoints
 
 - **אחרי משימה 2:** הצ'אט עונה על המחשב שלך עם המפתח האמיתי. כל הבדיקות עוברות על המחשב ובגיטהאב. עוצרים ועוברים על זה יחד.
-- **אחרי משימה 5:** כל 13 הקריטריונים עומדים, והאתר עובד באוויר.
+- **אחרי משימה 6:** כל 16 הקריטריונים עומדים, והאתר עובד באוויר.
 
 ## Risks
 
@@ -97,7 +110,7 @@ Spec: [spec.md](spec.md)
 ## SDLC command coverage
 
 - [x] /sdlc:spec: approved 2026-12-14 after 10 questions
-- [x] /sdlc:plan: 5 tasks
+- [x] /sdlc:plan: 5 tasks; 2026-12-14 added task 4 (floating chat window), now 6 tasks
 - [x] /sdlc:build: started 2026-12-14, task 1
 - [ ] /sdlc:test
 - [ ] /sdlc:review
