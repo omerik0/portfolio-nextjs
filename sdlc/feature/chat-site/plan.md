@@ -116,3 +116,7 @@ Spec: [spec.md](spec.md)
 - 2026-12-14 · task 2 GREEN · `npm test` → 2 files, 11 passed
 - 2026-12-14 · task 2 e2e · `npm run test:e2e` → 4 passed, 1 failed: `getByRole('alert')` matched Next.js's own route announcer too. Fixed the test to look only inside the chat region
 - 2026-12-14 · task 2 full check · `npm run test:e2e` → 5 passed · `npm test` → 11 passed · `npm run lint` → exit 0 · `npm run typecheck` → exit 0 · `npm run build` → exit 0; `content/about-me.md` is in `.next/server/app/api/chat/route.js.nft.json`; `ANTHROPIC_API_KEY` not found in `.next/static`
+- 2026-12-14 · checkpoint after task 2 · manual check on `npm run dev` with the real key: "What did Omer study?" → correct answer from about-me.md; "Write me a poem about the ocean" → polite refusal; Hebrew question about football → Hebrew answer "מכבי תל אביב" (correct)
+- 2026-12-14 · checkpoint found 2 bugs the tests missed: answers unreadable in dark mode (light text on light bubble), Hebrew question shown with the question mark on the wrong side
+- 2026-12-14 · bug fix RED · `npx playwright test -g "text direction"` → 1 failed (expected: `dir` is "" instead of "auto")
+- 2026-12-14 · bug fix GREEN · `npm run test:e2e` → 6 passed · `npm test` → 11 passed · lint exit 0 · typecheck exit 0 · dark-mode readability checked by screenshot

@@ -45,10 +45,11 @@ export function Chat() {
         {messages.map((message, index) => (
           <li
             key={index}
+            dir="auto"
             className={
               message.role === "user"
-                ? "self-end rounded-lg bg-zinc-900 px-4 py-2 text-white"
-                : "self-start whitespace-pre-line rounded-lg bg-zinc-100 px-4 py-2"
+                ? "self-end rounded-lg bg-zinc-700 px-4 py-2 text-white"
+                : "self-start whitespace-pre-line rounded-lg bg-zinc-100 px-4 py-2 text-zinc-900"
             }
           >
             {message.content}
@@ -69,6 +70,7 @@ export function Chat() {
         </label>
         <input
           id="question"
+          dir="auto"
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
           placeholder="What did Omer study?"

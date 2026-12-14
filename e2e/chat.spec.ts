@@ -19,6 +19,19 @@ test("asking a question shows Typing... and then the answer", async ({ page }) =
   await expect(page.getByText("Typing...")).toBeHidden();
 });
 
+test("messages pick their own text direction, so Hebrew shows right to left", async ({ page }) => {
+  await page.route("**/api/chat", (route) =>
+    route.fulfill({ json: { reply: "עומר אוהד של מכבי תל אביב." } }),
+  );
+  await page.goto("/");
+
+  await page.getByRole("textbox", { name: "Your question" }).fill("באיזו קבוצה הוא אוהד?");
+  await page.getByRole("button", { name: "Send" }).click();
+
+  await expect(page.getByText("באיזו קבוצה הוא אוהד?")).toHaveAttribute("dir", "auto");
+  await expect(page.getByText("עומר אוהד של מכבי תל אביב.")).toHaveAttribute("dir", "auto");
+});
+
 test("a failed answer shows an error and keeps the conversation", async ({ page }) => {
   await page.route("**/api/chat", (route) =>
     route.fulfill({ status: 502, json: { error: "Something went wrong, try again" } }),
