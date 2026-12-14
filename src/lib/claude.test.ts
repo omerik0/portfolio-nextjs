@@ -1,0 +1,94 @@
+import type Anthropic from "@anthropic-ai/sdk";
+import { describe, expect, it } from "vitest";
+import { askClaude, buildSystemPrompt, MAX_REPLY_LENGTH, type ClaudeClient } from "./claude";
+
+// A fake Claude client: records what it was sent and returns a fixed answer.
+function fakeClient(reply: Partial<Anthropic.Message>) {
+  const calls: Anthropic.MessageCreateParamsNonStreaming[] = [];
+  const client: ClaudeClient = {
+    messages: {
+      create: async (params) => {
+        calls.push(params);
+        return {
+          content: [{ type: "text", text: "Omer studies at HIT.", citations: null }],
+          stop_reason: "end_turn",
+          ...reply,
+        } as Anthropic.Message;
+      },
+    },
+  };
+  return { client, calls };
+}
+
+describe("buildSystemPrompt", () => {
+  it("includes the text about Omer", () => {
+    const prompt = buildSystemPrompt("Omer loves football.");
+
+    expect(prompt).toContain("Omer loves football.");
+  });
+
+  it("tells Claude to answer only from the text about Omer", () => {
+    expect(buildSystemPrompt("x")).toMatch(/only.*information below/i);
+  });
+
+  it("tells Claude to politely refuse questions that are not about Omer", () => {
+    expect(buildSystemPrompt("x")).toMatch(/not about Omer.*politely/i);
+  });
+
+  it("tells Claude to say it does not know when the answer is missing", () => {
+    expect(buildSystemPrompt("x")).toMatch(/don't know/i);
+  });
+
+  it("tells Claude to answer in the language of the question", () => {
+    expect(buildSystemPrompt("x")).toMatch(/same language/i);
+  });
+});
+
+describe("askClaude", () => {
+  it("returns Claude's answer", async () => {
+    const { client } = fakeClient({});
+
+    const reply = await askClaude([{ role: "user", content: "Where does Omer study?" }], {
+      client,
+      aboutMe: "Omer studies at HIT.",
+    });
+
+    expect(reply).toBe("Omer studies at HIT.");
+  });
+
+  it("sends the system prompt and the question to the Haiku model", async () => {
+    const { client, calls } = fakeClient({});
+
+    await askClaude([{ role: "user", content: "Where does Omer study?" }], {
+      client,
+      aboutMe: "Omer studies at HIT.",
+    });
+
+    expect(calls[0].model).toBe("claude-haiku-5-5");
+    expect(calls[0].system).toContain("Omer studies at HIT.");
+    expect(calls[0].messages).toEqual([{ role: "user", content: "Where does Omer study?" }]);
+  });
+
+  it("cuts an answer longer than 2,000 characters and adds ...", async () => {
+    const longText = "a".repeat(2500);
+    const { client } = fakeClient({
+      content: [{ type: "text", text: longText, citations: null }],
+    });
+
+    const reply = await askClaude([{ role: "user", content: "Tell me everything" }], {
+      client,
+      aboutMe: "x",
+    });
+
+    expect(reply).toHaveLength(MAX_REPLY_LENGTH);
+    expect(reply.endsWith("...")).toBe(true);
+  });
+
+  it("throws when Claude refuses to answer", async () => {
+    const { client } = fakeClient({ stop_reason: "refusal", content: [] });
+
+    await expect(
+      askClaude([{ role: "user", content: "hi" }], { client, aboutMe: "x" }),
+    ).rejects.toThrow(/refused/);
+  });
+});

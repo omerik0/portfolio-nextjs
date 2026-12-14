@@ -1,3 +1,5 @@
+import { Chat } from "@/components/Chat";
+
 const links = [
   { label: "GitHub", href: "https://github.com/omerik0" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/omer-maimon-dev" },
@@ -26,6 +28,9 @@ export default function Home() {
         <h2 id="chat-title" className="text-xl font-semibold">
           Ask me about Omer
         </h2>
+        <div className="mt-4">
+          <Chat />
+        </div>
       </section>
     </main>
   );

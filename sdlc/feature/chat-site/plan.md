@@ -111,3 +111,8 @@ Spec: [spec.md](spec.md)
 - 2026-12-14 · task 1 CI RED · GitHub Actions run 49312253092 → `typecheck` failed: `Cannot find name 'LayoutProps'` (types are generated into `.next`, which a clean CI machine doesn't have). Reproduced locally: `rm -rf .next && npm run typecheck` → same error
 - 2026-12-14 · task 1 fix · typecheck script is now `next typegen && tsc --noEmit` · `rm -rf .next && npm run typecheck` → exit 0
 - 2026-12-14 · task 1 CI GREEN · GitHub Actions run 49312489442 → lint, typecheck, build, 3 browser tests passed
+- 2026-12-14 · task 2 RED · `npm test` → 2 test files failed (expected: `./claude` and `./route` don't exist yet)
+- 2026-12-14 · task 2 RED · `npx playwright test e2e/chat.spec.ts` → 2 failed (expected: no "Your question" textbox on the page yet)
+- 2026-12-14 · task 2 GREEN · `npm test` → 2 files, 11 passed
+- 2026-12-14 · task 2 e2e · `npm run test:e2e` → 4 passed, 1 failed: `getByRole('alert')` matched Next.js's own route announcer too. Fixed the test to look only inside the chat region
+- 2026-12-14 · task 2 full check · `npm run test:e2e` → 5 passed · `npm test` → 11 passed · `npm run lint` → exit 0 · `npm run typecheck` → exit 0 · `npm run build` → exit 0; `content/about-me.md` is in `.next/server/app/api/chat/route.js.nft.json`; `ANTHROPIC_API_KEY` not found in `.next/static`
