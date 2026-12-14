@@ -1,9 +1,9 @@
 import { askClaude } from "@/lib/claude";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, MESSAGES_PER_HOUR } from "@/lib/rate-limit";
 import { validateConversation } from "@/lib/validate-message";
 
 const GENERIC_ERROR = "Something went wrong, try again";
-const LIMIT_ERROR = "You've reached the limit of 10 messages per hour. Please try again later.";
+const LIMIT_ERROR = `You've reached the limit of ${MESSAGES_PER_HOUR} messages per hour. Please try again later.`;
 
 export async function POST(request: Request) {
   let body: unknown;

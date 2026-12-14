@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
+import { MAX_ANSWER_LENGTH } from "./validate-message";
 
 export const MODEL = "claude-haiku-5-5";
-export const MAX_REPLY_LENGTH = 2000;
 /** How long to wait for Claude before giving up. Without it a stuck answer waits minutes. */
 export const CLAUDE_TIMEOUT_MS = 30_000;
 
@@ -40,8 +40,9 @@ function readAboutMe(): string {
 }
 
 function shorten(text: string): string {
-  if (text.length <= MAX_REPLY_LENGTH) return text;
-  return text.slice(0, MAX_REPLY_LENGTH - 3) + "...";
+  // Same limit the backend checks, so our own answers always pass on the next question.
+  if (text.length <= MAX_ANSWER_LENGTH) return text;
+  return text.slice(0, MAX_ANSWER_LENGTH - 3) + "...";
 }
 
 /** Sends the conversation to Claude and returns its answer as plain text. */

@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // Replace the real Claude call with a fake we control in each test.
 vi.mock("@/lib/claude", () => ({ askClaude: vi.fn() }));
 // Replace the real message counter (Upstash) with a fake too.
-vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: vi.fn() }));
+vi.mock("@/lib/rate-limit", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/rate-limit")>()),
+  checkRateLimit: vi.fn(),
+}));
 
 import { askClaude } from "@/lib/claude";
 import { checkRateLimit } from "@/lib/rate-limit";

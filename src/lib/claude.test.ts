@@ -6,9 +6,9 @@ import {
   askClaude,
   buildSystemPrompt,
   CLAUDE_TIMEOUT_MS,
-  MAX_REPLY_LENGTH,
   type ClaudeClient,
 } from "./claude";
+import { MAX_ANSWER_LENGTH } from "./validate-message";
 
 // A fake Claude client: records what it was sent and returns a fixed answer.
 function fakeClient(reply: Partial<Anthropic.Message>) {
@@ -90,7 +90,7 @@ describe("askClaude", () => {
       aboutMe: "x",
     });
 
-    expect(reply).toHaveLength(MAX_REPLY_LENGTH);
+    expect(reply).toHaveLength(MAX_ANSWER_LENGTH);
     expect(reply.endsWith("...")).toBe(true);
   });
 
