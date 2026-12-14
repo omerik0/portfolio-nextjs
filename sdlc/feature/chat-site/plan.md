@@ -138,3 +138,4 @@ Spec: [spec.md](spec.md)
 - 2026-12-14 · task 3 GREEN · `npm test` → 3 files, 33 passed · `npm run test:e2e` → 9 passed
 - 2026-12-14 · task 3 test check · temporarily changed route to send only the last message → `npx vitest run src/app/api/chat/route.test.ts` → 1 failed ("passes the whole conversation"); restored → 6 passed
 - 2026-12-14 · task 3 full check · `npm run lint` → clean · `npm run typecheck` → exit 0 · `npm run build` → exit 0 · manual check with the real key: follow-up "And for how long has he been there?" answered correctly from context; counter 0/200 shown, Send disabled when empty
+- 2026-12-14 · tasks 2–3 CI GREEN · GitHub Actions run 49321629100 → lint, typecheck, unit tests (3 files), build, 9 browser tests passed
