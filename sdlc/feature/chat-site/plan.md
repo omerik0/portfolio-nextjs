@@ -148,3 +148,4 @@ Spec: [spec.md](spec.md)
 - 2026-12-14 · task 5 test check · temporarily made the chat always show the generic error → `npx playwright test -g "hourly limit"` → 1 failed; restored → 1 passed
 - 2026-12-14 · task 5 full check · `npm run test:e2e` → 16 passed · lint clean · typecheck exit 0 · build exit 0 · `ANTHROPIC_API_KEY` and `UPSTASH_REDIS_REST_TOKEN` not found in `.next/static`
 - 2026-12-14 · task 5 decision · used `@upstash/redis` with our own INCR + EXPIRE NX counter instead of `@upstash/ratelimit`, so the limit itself is tested with an in-memory fake. Recorded in ADR 0001 and spec tech stack
+- 2026-12-14 · task 5 manual check with real Upstash and Claude · 10 × `curl -X POST localhost:3000/api/chat` → 200 each; 11th question from the browser → limit message shown, no answer
