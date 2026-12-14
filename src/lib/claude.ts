@@ -15,7 +15,7 @@ export type ClaudeClient = {
   messages: {
     create: (
       params: Anthropic.MessageCreateParamsNonStreaming,
-      options?: { timeout?: number },
+      options?: { timeout?: number; maxRetries?: number },
     ) => Promise<Anthropic.Message>;
   };
 };
@@ -56,12 +56,15 @@ export async function askClaude(
   const response = await client.messages.create(
     {
       model: MODEL,
-      max_tokens: 16000,
+      // 2,000 characters are about 600 tokens in English and more in Hebrew,
+      // plus a little thinking. Anything beyond that would be cut and still paid for.
+      max_tokens: 1500,
       output_config: { effort: "low" },
       system: buildSystemPrompt(aboutMe),
       messages,
     },
-    { timeout: CLAUDE_TIMEOUT_MS },
+    // One retry covers a short hiccup at Anthropic. More would multiply the cost and the wait.
+    { timeout: CLAUDE_TIMEOUT_MS, maxRetries: 1 },
   );
 
   if (response.stop_reason === "refusal") {

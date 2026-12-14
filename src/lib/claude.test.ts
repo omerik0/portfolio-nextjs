@@ -116,7 +116,23 @@ describe("askClaude", () => {
 
     await askClaude([{ role: "user", content: "hi" }], { client, aboutMe: "x" });
 
-    expect(requestOptions[0]).toEqual({ timeout: CLAUDE_TIMEOUT_MS });
+    expect(requestOptions[0]).toMatchObject({ timeout: CLAUDE_TIMEOUT_MS });
     expect(CLAUDE_TIMEOUT_MS).toBeLessThanOrEqual(30_000);
+  });
+
+  it("tries again at most once, so one question can't cost three long answers", async () => {
+    const { client, requestOptions } = fakeClient({});
+
+    await askClaude([{ role: "user", content: "hi" }], { client, aboutMe: "x" });
+
+    expect(requestOptions[0]).toMatchObject({ maxRetries: 1 });
+  });
+
+  it("lets Claude write only a little more than the 2,000 characters we show", async () => {
+    const { client, calls } = fakeClient({});
+
+    await askClaude([{ role: "user", content: "hi" }], { client, aboutMe: "x" });
+
+    expect(calls[0].max_tokens).toBeLessThanOrEqual(1500);
   });
 });
