@@ -108,3 +108,5 @@ Spec: [spec.md](spec.md)
 - 2026-12-14 · task 1 RED · `npm run test:e2e` → 3 failed (expected: heading, links and chat region not found)
 - 2026-12-14 · task 1 GREEN · `npm run test:e2e` → 3 passed
 - 2026-12-14 · task 1 full check · `npm run lint` → exit 0 · `npm run typecheck` → exit 0 · `npm run build` → success
+- 2026-12-14 · task 1 CI RED · GitHub Actions run 49312253092 → `typecheck` failed: `Cannot find name 'LayoutProps'` (types are generated into `.next`, which a clean CI machine doesn't have). Reproduced locally: `rm -rf .next && npm run typecheck` → same error
+- 2026-12-14 · task 1 fix · typecheck script is now `next typegen && tsc --noEmit` · `rm -rf .next && npm run typecheck` → exit 0
