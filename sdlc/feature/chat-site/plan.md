@@ -110,3 +110,4 @@ Spec: [spec.md](spec.md)
 - 2026-12-14 · task 1 full check · `npm run lint` → exit 0 · `npm run typecheck` → exit 0 · `npm run build` → success
 - 2026-12-14 · task 1 CI RED · GitHub Actions run 49312253092 → `typecheck` failed: `Cannot find name 'LayoutProps'` (types are generated into `.next`, which a clean CI machine doesn't have). Reproduced locally: `rm -rf .next && npm run typecheck` → same error
 - 2026-12-14 · task 1 fix · typecheck script is now `next typegen && tsc --noEmit` · `rm -rf .next && npm run typecheck` → exit 0
+- 2026-12-14 · task 1 CI GREEN · GitHub Actions run 49312489442 → lint, typecheck, build, 3 browser tests passed
