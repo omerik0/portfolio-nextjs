@@ -2,11 +2,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Replace the real Claude call with a fake we control in each test.
 vi.mock("@/lib/claude", () => ({ askClaude: vi.fn() }));
+// Replace the real message counter (Upstash) with a fake too.
+vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: vi.fn() }));
 
 import { askClaude } from "@/lib/claude";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { POST } from "./route";
 
 const askClaudeMock = vi.mocked(askClaude);
+const checkRateLimitMock = vi.mocked(checkRateLimit);
 
 function chatRequest(body: unknown) {
   return new Request("http://localhost/api/chat", {
@@ -19,6 +23,8 @@ function chatRequest(body: unknown) {
 describe("POST /api/chat", () => {
   beforeEach(() => {
     askClaudeMock.mockReset();
+    checkRateLimitMock.mockReset();
+    checkRateLimitMock.mockResolvedValue(true);
   });
 
   it("returns Claude's answer to a valid question", async () => {
@@ -79,5 +85,36 @@ describe("POST /api/chat", () => {
 
     expect(response.status).toBe(400);
     expect(askClaudeMock).not.toHaveBeenCalled();
+  });
+
+  it("returns 429 when the visitor sent 10 messages this hour, without calling Claude", async () => {
+    checkRateLimitMock.mockResolvedValue(false);
+
+    const response = await POST(
+      chatRequest({ messages: [{ role: "user", content: "Where does Omer study?" }] }),
+    );
+
+    expect(response.status).toBe(429);
+    expect(await response.json()).toEqual({
+      error: "You've reached the limit of 10 messages per hour. Please try again later.",
+    });
+    expect(askClaudeMock).not.toHaveBeenCalled();
+  });
+
+  it("returns 503 when the message counter is down, without calling Claude", async () => {
+    checkRateLimitMock.mockRejectedValue(new Error("Upstash is down"));
+
+    const response = await POST(
+      chatRequest({ messages: [{ role: "user", content: "Where does Omer study?" }] }),
+    );
+
+    expect(response.status).toBe(503);
+    expect(askClaudeMock).not.toHaveBeenCalled();
+  });
+
+  it("does not count invalid requests against the limit", async () => {
+    await POST(chatRequest({ messages: [{ role: "user", content: "" }] }));
+
+    expect(checkRateLimitMock).not.toHaveBeenCalled();
   });
 });

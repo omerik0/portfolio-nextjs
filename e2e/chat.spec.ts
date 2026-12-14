@@ -192,3 +192,21 @@ test.describe("asking questions", () => {
     });
   });
 });
+
+test("reaching the hourly limit shows a polite message", async ({ page }) => {
+  await page.route("**/api/chat", (route) =>
+    route.fulfill({
+      status: 429,
+      json: { error: "You've reached the limit of 10 messages per hour. Please try again later." },
+    }),
+  );
+  await page.goto("/");
+  const chat = await openChat(page);
+
+  await chat.getByRole("textbox", { name: "Your question" }).fill("One more question");
+  await chat.getByRole("button", { name: "Send" }).click();
+
+  await expect(chat.getByRole("alert")).toHaveText(
+    "You've reached the limit of 10 messages per hour. Please try again later.",
+  );
+});

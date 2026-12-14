@@ -143,3 +143,8 @@ Spec: [spec.md](spec.md)
 - 2026-12-14 · task 4 GREEN · `npm run test:e2e` → 14 passed
 - 2026-12-14 · task 4 manual check · the question box scrolled away with long answers (Harel's keeps it fixed). Added test "after a long answer, the question box ... on screen" → RED: `toBeInViewport` failed. Fixed: messages scroll, box fixed at the bottom, auto-scroll to newest → GREEN
 - 2026-12-14 · task 4 full check · `npm run test:e2e` → 15 passed · `npm test` → 33 passed · lint clean · typecheck exit 0 · build exit 0 · manual check with the real key on desktop and at 375×812 (phone): window fits the width, welcome screen shown, answer readable
+- 2026-12-14 · task 5 RED · `npm test` → rate-limit.test.ts and route.test.ts failed (`./rate-limit` doesn't exist). Browser test "hourly limit shows a polite message" passed at once: the chat already shows the server's error text
+- 2026-12-14 · task 5 GREEN · `npm test` → 4 files, 43 passed
+- 2026-12-14 · task 5 test check · temporarily made the chat always show the generic error → `npx playwright test -g "hourly limit"` → 1 failed; restored → 1 passed
+- 2026-12-14 · task 5 full check · `npm run test:e2e` → 16 passed · lint clean · typecheck exit 0 · build exit 0 · `ANTHROPIC_API_KEY` and `UPSTASH_REDIS_REST_TOKEN` not found in `.next/static`
+- 2026-12-14 · task 5 decision · used `@upstash/redis` with our own INCR + EXPIRE NX counter instead of `@upstash/ratelimit`, so the limit itself is tested with an in-memory fake. Recorded in ADR 0001 and spec tech stack

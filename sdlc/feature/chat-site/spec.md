@@ -82,7 +82,7 @@ Out of scope:
 
 - `Next.js 16.5.1`, `React 19.3.1`, `TypeScript`, `Tailwind 4`.
 - `@anthropic-ai/sdk`: החבילה הרשמית לשליחת שאלות ל־`Claude`.
-- `@upstash/ratelimit` ו־`@upstash/redis`: הגבלת קצב עם המאגר החיצוני.
+- `@upstash/redis`: הגבלת קצב עם המאגר החיצוני. בזמן הבנייה ויתרנו על `@upstash/ratelimit`, ראו את מסמך ההחלטה 0001.
 - `Vitest`: בדיקות קטנות.
 - `Playwright`: בדיקות בדפדפן אמיתי.
 

@@ -1,7 +1,9 @@
 import { askClaude } from "@/lib/claude";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { validateConversation } from "@/lib/validate-message";
 
 const GENERIC_ERROR = "Something went wrong, try again";
+const LIMIT_ERROR = "You've reached the limit of 10 messages per hour. Please try again later.";
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -14,6 +16,18 @@ export async function POST(request: Request) {
   const result = validateConversation(body);
   if (!result.ok) {
     return Response.json({ error: result.error }, { status: 400 });
+  }
+
+  let allowed: boolean;
+  try {
+    allowed = await checkRateLimit(request);
+  } catch (error) {
+    // Without the counter there is no protection on spending, so don't call Claude.
+    console.error("Message counter failed:", error);
+    return Response.json({ error: GENERIC_ERROR }, { status: 503 });
+  }
+  if (!allowed) {
+    return Response.json({ error: LIMIT_ERROR }, { status: 429 });
   }
 
   try {
