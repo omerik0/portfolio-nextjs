@@ -112,7 +112,7 @@ Spec: [spec.md](spec.md)
 - [x] /sdlc:spec: approved 2026-12-14 after 10 questions
 - [x] /sdlc:plan: 5 tasks; 2026-12-14 added task 4 (floating chat window), now 6 tasks
 - [x] /sdlc:build: started 2026-12-14, task 1
-- [x] /sdlc:test: 16 criteria + 16 edge cases mapped, 8 gaps closed, 1 bug fixed (no timeout on Claude); open: CI on pull_request (criterion 11)
+- [x] /sdlc:test: 16 criteria + 16 edge cases mapped, 8 gaps closed, 1 bug fixed (no timeout on Claude); CI now also runs on pull requests (criterion 11)
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
 
@@ -162,3 +162,4 @@ Spec: [spec.md](spec.md)
 - 2026-12-14 · /sdlc:test GREEN · `askClaude` sends `{ timeout: CLAUDE_TIMEOUT_MS }` (30s) → 11 passed
 - 2026-12-14 · /sdlc:test new tests that passed at once, proven by breaking the code: removed `UPSTASH_REDIS_REST_TOKEN=` from `.env.example` → `scripts/env-files.test.ts` 1 failed (restored); made a failed answer wipe the conversation in `Chat.tsx` → "after an error, earlier answers stay" failed (restored)
 - 2026-12-14 · /sdlc:test full check · `npm run lint` → exit 0 · `npm run typecheck` → exit 0 · `npm test` → 54 passed · `npm run build` → exit 0 · `npm run check:secrets` → no secrets in 38 files · `npm run test:e2e` → 20 passed
+- 2026-12-14 · /sdlc:test criterion 11 · `ci.yml` now also runs on `pull_request` to `main` (approved by Omer). YAML parses, triggers: push, pull_request. Proof that it runs comes when the PR opens
