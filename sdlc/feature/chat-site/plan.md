@@ -139,3 +139,7 @@ Spec: [spec.md](spec.md)
 - 2026-12-14 · task 3 test check · temporarily changed route to send only the last message → `npx vitest run src/app/api/chat/route.test.ts` → 1 failed ("passes the whole conversation"); restored → 6 passed
 - 2026-12-14 · task 3 full check · `npm run lint` → clean · `npm run typecheck` → exit 0 · `npm run build` → exit 0 · manual check with the real key: follow-up "And for how long has he been there?" answered correctly from context; counter 0/200 shown, Send disabled when empty
 - 2026-12-14 · tasks 2–3 CI GREEN · GitHub Actions run 49321629100 → lint, typecheck, unit tests (3 files), build, 9 browser tests passed
+- 2026-12-14 · task 4 RED · `npm run test:e2e` → 12 failed, 2 passed (expected: no "Open chat" button yet; the 2 passing are the name/links tests in home.spec.ts)
+- 2026-12-14 · task 4 GREEN · `npm run test:e2e` → 14 passed
+- 2026-12-14 · task 4 manual check · the question box scrolled away with long answers (Harel's keeps it fixed). Added test "after a long answer, the question box ... on screen" → RED: `toBeInViewport` failed. Fixed: messages scroll, box fixed at the bottom, auto-scroll to newest → GREEN
+- 2026-12-14 · task 4 full check · `npm run test:e2e` → 15 passed · `npm test` → 33 passed · lint clean · typecheck exit 0 · build exit 0 · manual check with the real key on desktop and at 375×812 (phone): window fits the width, welcome screen shown, answer readable

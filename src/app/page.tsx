@@ -1,4 +1,4 @@
-import { Chat } from "@/components/Chat";
+import { ChatWidget } from "@/components/ChatWidget";
 
 const links = [
   { label: "GitHub", href: "https://github.com/omerik0" },
@@ -24,14 +24,7 @@ export default function Home() {
         </nav>
       </header>
 
-      <section aria-labelledby="chat-title" className="rounded-lg border border-zinc-200 p-6">
-        <h2 id="chat-title" className="text-xl font-semibold">
-          Ask me about Omer
-        </h2>
-        <div className="mt-4">
-          <Chat />
-        </div>
-      </section>
+      <ChatWidget />
     </main>
   );
 }

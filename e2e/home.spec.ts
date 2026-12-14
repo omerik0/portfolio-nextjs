@@ -21,8 +21,8 @@ test("home page links to GitHub and LinkedIn", async ({ page }) => {
   );
 });
 
-test("home page has a place for the chat", async ({ page }) => {
+test("home page has a floating button that opens the chat", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page.getByRole("region", { name: "Ask me about Omer" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open chat" })).toBeVisible();
 });
