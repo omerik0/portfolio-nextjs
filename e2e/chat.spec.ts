@@ -46,3 +46,51 @@ test("a failed answer shows an error and keeps the conversation", async ({ page 
   await expect(chat.getByRole("alert")).toHaveText("Something went wrong, try again");
   await expect(page.getByText("Where does Omer study?")).toBeVisible();
 });
+
+test("the question box stops at 200 characters and shows a counter", async ({ page }) => {
+  await page.goto("/");
+  const box = page.getByRole("textbox", { name: "Your question" });
+
+  await box.fill("a".repeat(250));
+
+  await expect(box).toHaveValue("a".repeat(200));
+  await expect(page.getByText("200/200")).toBeVisible();
+});
+
+test("Send is disabled when the question is empty or only spaces", async ({ page }) => {
+  await page.goto("/");
+  const send = page.getByRole("button", { name: "Send" });
+
+  await expect(send).toBeDisabled();
+  await page.getByRole("textbox", { name: "Your question" }).fill("   ");
+  await expect(send).toBeDisabled();
+  await page.getByRole("textbox", { name: "Your question" }).fill("Hi");
+  await expect(send).toBeEnabled();
+});
+
+test("the second question is sent together with the first question and answer", async ({
+  page,
+}) => {
+  const sentBodies: unknown[] = [];
+  await page.route("**/api/chat", async (route) => {
+    sentBodies.push(route.request().postDataJSON());
+    await route.fulfill({ json: { reply: `answer ${sentBodies.length}` } });
+  });
+  await page.goto("/");
+  const box = page.getByRole("textbox", { name: "Your question" });
+
+  await box.fill("Where does Omer study?");
+  await box.press("Enter");
+  await expect(page.getByText("answer 1")).toBeVisible();
+  await box.fill("For how long?");
+  await box.press("Enter");
+  await expect(page.getByText("answer 2")).toBeVisible();
+
+  expect(sentBodies[1]).toEqual({
+    messages: [
+      { role: "user", content: "Where does Omer study?" },
+      { role: "assistant", content: "answer 1" },
+      { role: "user", content: "For how long?" },
+    ],
+  });
+});

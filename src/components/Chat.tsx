@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import type { ChatMessage } from "@/lib/claude";
+import { MAX_QUESTION_LENGTH } from "@/lib/validate-message";
 
 const GENERIC_ERROR = "Something went wrong, try again";
 
@@ -10,9 +11,11 @@ export function Chat() {
   const [question, setQuestion] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const canSend = question.trim() !== "" && !isTyping;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!canSend) return;
     const conversation: ChatMessage[] = [...messages, { role: "user", content: question }];
     setMessages(conversation);
     setQuestion("");
@@ -73,17 +76,22 @@ export function Chat() {
           dir="auto"
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
+          maxLength={MAX_QUESTION_LENGTH}
+          aria-describedby="question-counter"
           placeholder="What did Omer study?"
           className="flex-1 rounded-md border border-zinc-300 px-3 py-2"
         />
         <button
           type="submit"
-          disabled={isTyping}
+          disabled={!canSend}
           className="rounded-md bg-zinc-900 px-4 py-2 text-white disabled:opacity-50"
         >
           Send
         </button>
       </form>
+      <p id="question-counter" className="text-right text-sm text-zinc-500">
+        {question.length}/{MAX_QUESTION_LENGTH}
+      </p>
     </div>
   );
 }

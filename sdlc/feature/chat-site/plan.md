@@ -133,3 +133,8 @@ Spec: [spec.md](spec.md)
 - 2026-12-14 · checkpoint found 2 bugs the tests missed: answers unreadable in dark mode (light text on light bubble), Hebrew question shown with the question mark on the wrong side
 - 2026-12-14 · bug fix RED · `npx playwright test -g "text direction"` → 1 failed (expected: `dir` is "" instead of "auto")
 - 2026-12-14 · bug fix GREEN · `npm run test:e2e` → 6 passed · `npm test` → 11 passed · lint exit 0 · typecheck exit 0 · dark-mode readability checked by screenshot
+- 2026-12-14 · task 3 RED · `npm test` → validate-message.test.ts failed (module missing); route.test.ts 3 failed (400 cases returned 200/500). "passes the whole conversation" passed at once: task 2 already sends the full history
+- 2026-12-14 · task 3 RED · `npx playwright test e2e/chat.spec.ts` → 2 failed (no 200-char limit, Send not disabled). "second question is sent with the first" passed at once, same reason
+- 2026-12-14 · task 3 GREEN · `npm test` → 3 files, 33 passed · `npm run test:e2e` → 9 passed
+- 2026-12-14 · task 3 test check · temporarily changed route to send only the last message → `npx vitest run src/app/api/chat/route.test.ts` → 1 failed ("passes the whole conversation"); restored → 6 passed
+- 2026-12-14 · task 3 full check · `npm run lint` → clean · `npm run typecheck` → exit 0 · `npm run build` → exit 0 · manual check with the real key: follow-up "And for how long has he been there?" answered correctly from context; counter 0/200 shown, Send disabled when empty
