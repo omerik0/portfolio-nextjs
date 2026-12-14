@@ -40,6 +40,8 @@ const browserFiles = [
 ];
 
 // The real values, when they are set on this machine (never printed).
+// Only on your own computer, from .env.local: GitHub has no keys, so there
+// the check relies on the key names and the Claude key pattern above.
 const realValues = KEY_NAMES.map((name) => process.env[name]).filter(
   (value) => value && value.length >= 8,
 );

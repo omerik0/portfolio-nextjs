@@ -113,7 +113,7 @@ Spec: [spec.md](spec.md)
 - [x] /sdlc:plan: 5 tasks; 2026-12-14 added task 4 (floating chat window), now 6 tasks
 - [x] /sdlc:build: started 2026-12-14, task 1
 - [x] /sdlc:test: 16 criteria + 16 edge cases mapped, 8 gaps closed, 1 bug fixed (no timeout on Claude); CI now also runs on pull requests (criterion 11)
-- [ ] /sdlc:review
+- [x] /sdlc:review: 7 findings: 4 fixed, 3 won't fix, 0 rejected (see review.md)
 - [ ] /sdlc:code-simplify
 
 ## Test evidence
@@ -169,3 +169,4 @@ Spec: [spec.md](spec.md)
 - 2026-12-14 · review #1 GREEN · `Chat.tsx` sends `recentMessages(conversation)`: the last 20 messages, starting at a question · `npx vitest run` → 57 passed · `npm run test:e2e` → 21 passed · lint exit 0 · typecheck exit 0
 - 2026-12-14 · review #2 RED · `npx vitest run src/lib/claude.test.ts` → 2 failed: no `maxRetries`, `max_tokens` 16000 · GREEN · `max_tokens: 1500`, `maxRetries: 1` · `npx vitest run` → 59 passed · lint exit 0 · typecheck exit 0
 - 2026-12-14 · review #2 real check · long Hebrew question to local `/api/chat` → 200, full answer of 1,570 characters ending in a complete sentence, so 1,500 tokens is enough even in Hebrew
+- 2026-12-14 · /sdlc:review full check after the fixes · `npm test` → 59 passed · lint exit 0 · typecheck exit 0 · build exit 0 · `npm run check:secrets` → no secrets in 38 files · `npm run test:e2e` → 21 passed
